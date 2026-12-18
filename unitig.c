@@ -407,7 +407,7 @@ static void worker(void *data, long _i, int tid)
 
 mag_t *fml_fmi2mag_core(const rld_t *e, int min_match, int min_merge_len, int n_threads)
 {
-	extern void kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n);
+	extern void fml_kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n);
 	worker_t w;
 	int j;
 	mag_t *g;
@@ -429,7 +429,7 @@ mag_t *fml_fmi2mag_core(const rld_t *e, int min_match, int min_merge_len, int n_
 		w.d[j].a.e = e; w.d[j].a.min_match = min_match; w.d[j].a.min_merge_len = min_merge_len;
 		w.d[j].a.used = w.used; w.d[j].a.bend = w.bend;
 	}
-	kt_for(n_threads, worker, &w, e->mcnt[1]);
+	fml_kt_for(n_threads, worker, &w, e->mcnt[1]);
 	g = (mag_t*)calloc(1, sizeof(mag_t));
 	for (j = 0; j < n_threads; ++j) {
 		kv_resize(magv_t, g->v, g->v.n + w.d[j].v.n);

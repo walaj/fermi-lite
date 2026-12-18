@@ -9,7 +9,7 @@ extern unsigned char seq_nt6_table[256];
 extern "C" {
 #endif
 
-void kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n);
+void fml_kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n);
 void seq_reverse(int l, unsigned char *s);
 void seq_revcomp6(int l, unsigned char *s);
 struct bfc_ch_s *fml_count(int n, const fseq1_t *seq, int k, int q, int l_pre, int n_threads);

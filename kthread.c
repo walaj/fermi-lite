@@ -3,7 +3,7 @@
 #include <limits.h>
 
 /************
- * kt_for() *
+ * fml_kt_for() *
  ************/
 
 struct kt_for_t;
@@ -45,7 +45,7 @@ static void *ktf_worker(void *data)
 	pthread_exit(0);
 }
 
-void kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n)
+void fml_kt_for(int n_threads, void (*func)(void*,long,int), void *data, long n)
 {
 	if (n_threads > 1) {
 		int i;

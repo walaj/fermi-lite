@@ -93,7 +93,7 @@ struct bfc_ch_s *fml_count(int n, const fseq1_t *seq, int k, int q, int l_pre, i
 	cs.buf = calloc(n_threads, sizeof(void*));
 	for (i = 0; i < n_threads; ++i)
 	  cs.buf[i] = malloc(CNT_BUF_SIZE * sizeof(insbuf_t));
-	kt_for(n_threads, worker_count, &cs, cs.n_seqs);
+	fml_kt_for(n_threads, worker_count, &cs, cs.n_seqs);
 	for (i = 0; i < n_threads; ++i) free(cs.buf[i]);
 	free(cs.buf); free(cs.n_buf);
 	return cs.ch;
@@ -110,7 +110,7 @@ void fml_count_into(struct bfc_ch_s *ch, int n, const fseq1_t *seq, int k, int q
 	cs.buf = calloc(n_threads, sizeof(void*));
 	for (i = 0; i < n_threads; ++i)
 	  cs.buf[i] = malloc(CNT_BUF_SIZE * sizeof(insbuf_t));
-	kt_for(n_threads, worker_count, &cs, cs.n_seqs);
+	fml_kt_for(n_threads, worker_count, &cs, cs.n_seqs);
 	for (i = 0; i < n_threads; ++i) free(cs.buf[i]);
 	free(cs.buf); free(cs.n_buf);
 }
@@ -566,7 +566,7 @@ float fml_correct_core(const fml_opt_t *opt, int flt_uniq, int n, fseq1_t *seq)
 	es.e = calloc(es.opt->n_threads, sizeof(void*));
 	for (i = 0; i < es.opt->n_threads; ++i)
 	  es.e[i] = ec1buf_init(es.opt, ch), es.e[i]->mode = mode;
-	kt_for(es.opt->n_threads, worker_ec, &es, es.n_seqs);
+	fml_kt_for(es.opt->n_threads, worker_ec, &es, es.n_seqs);
 	for (i = 0; i < es.opt->n_threads; ++i)
 	  ec1buf_destroy(es.e[i]);
 	free(es.e);
@@ -581,7 +581,7 @@ void kmer_correct(ec_step_t * es, int mode, bfc_ch_t * ch) {
   es->e = (bfc_ec1buf_t**)calloc(es->opt->n_threads, sizeof(void*)); //jwala added cast
   for (i = 0; i < es->opt->n_threads; ++i)
     es->e[i] = ec1buf_init(es->opt, ch), es->e[i]->mode = mode;
-  kt_for(es->opt->n_threads, worker_ec, es, es->n_seqs);
+  fml_kt_for(es->opt->n_threads, worker_ec, es, es->n_seqs);
   for (i = 0; i < es->opt->n_threads; ++i)
     ec1buf_destroy(es->e[i]);
   free(es->e);
