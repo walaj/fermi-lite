@@ -103,7 +103,7 @@ struct rld_t *fml_fmi_gen(int n, fseq1_t *seq, int is_mt)
 	mr_insert_multi(mr, str.l, (uint8_t*)str.s, is_mt);
 	free(str.s);
 
-	e = rld_init(6, 3);
+	e = rld_init(6, 2);
 	rld_itr_init(e, &di, 0);
 	mr_itr_first(mr, &itr, 1);
 	while ((block = mr_itr_next_block(&itr)) != 0) {

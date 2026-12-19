@@ -134,7 +134,7 @@ static inline void enc_next_block(rld_t *e, rlditr_t *itr)
 	for (i = 0; i <= e->asize; ++i) e->mcnt[i] = e->cnt[i];
 }
 
-static int rld_enc1(rld_t *e, rlditr_t *itr, int64_t l, uint8_t c)
+static int rld_enc1_raw(rld_t *e, rlditr_t *itr, int64_t l, uint8_t c)
 {
 	int w;
 	uint64_t x = rld_delta_enc1(l, &w) << e->abits | c;
@@ -147,6 +147,22 @@ static int rld_enc1(rld_t *e, rlditr_t *itr, int64_t l, uint8_t c)
 	} else itr->r -= w, *itr->p |= x << itr->r;
 	e->cnt[0] += l;
 	e->cnt[c + 1] += l;
+	return 0;
+}
+
+/* With blocks under 8 words only the 16-bit (type 0) block header fits, so a
+ * block must hold fewer than 0x4000 symbols. Split long runs across blocks to
+ * keep that true. The symbol stream, and so every rank, is unchanged. */
+static int rld_enc1(rld_t *e, rlditr_t *itr, int64_t l, uint8_t c)
+{
+	if (e->ssize >= 8) return rld_enc1_raw(e, itr, l, c);
+	while (l > 0) {
+		int64_t room = 0x3fff - (int64_t)(e->cnt[0] - e->mcnt[0]), m;
+		if (room <= 0) { enc_next_block(e, itr); continue; }
+		m = l < room? l : room;
+		rld_enc1_raw(e, itr, m, c);
+		l -= m;
+	}
 	return 0;
 }
 
